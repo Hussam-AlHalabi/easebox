@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # The download engine has to keep up with the sites it supports,
+  # so check for new releases every day.
+  - package-ecosystem: pip
+    directory: /apps/api
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

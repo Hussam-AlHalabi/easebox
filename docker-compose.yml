@@ -1,0 +1,50 @@
+# Run the whole site with:  docker compose up -d --build
+#
+# The "proxy" service faces the internet and handles HTTPS. The "app" service
+# is only reachable through it.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Trust the visitor address passed on by the proxy. This is safe here
+      # because the app publishes no port: only the proxy can reach it.
+      FORWARDED_ALLOW_IPS: "*"
+    expose:
+      - "8000"
+    volumes:
+      - work:/data/work
+    # Lock the container down: no writes outside /tmp and the work folder,
+    # no extra privileges.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  work:
+  caddy_data:
+  caddy_config:
