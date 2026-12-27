@@ -9,7 +9,7 @@ COPY apps/web/ ./
 RUN npm run build
 
 # Stage 2: the server. It serves both the API and the built site.
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
