@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "easebox-api"
+version = "0.1.0"
+description = "Backend API for Easebox, an ad-free collection of everyday web tools."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "fastapi>=0.115",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "uvicorn[standard]>=0.32",
+  # Sites change often. Keep this dependency fresh (Dependabot opens the pull requests).
+  "yt-dlp[default]>=2026.12.12",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx2>=2.18",
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "ruff>=0.8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",  # pycodestyle and pyflakes
+  "I",            # import order
+  "N",            # naming
+  "UP",           # modern syntax
+  "B",            # likely bugs
+  "C4",           # comprehensions
+  "S",            # security (bandit rules)
+  "SIM",          # simplifications
+  "PTH",          # pathlib over os.path
+  "RUF",
+  "D",            # docstrings
+]
+ignore = [
+  "D203", "D213",  # pick one docstring layout (D211 and D212)
+  "D105", "D107",  # magic methods and __init__ are documented on the class
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S104", "S105", "S106", "D"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["yt_dlp", "yt_dlp.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: runs the real download pipeline against a local file server (needs ffmpeg)",
+]
